@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción de ingreso mensual</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="contenedor">
+        <section class="encabezado">
+            <h1>Predicción de ingreso mensual</h1>
+            <p>
+                Modelo de regresión para estimar <strong>{{ variable_dependiente }}</strong>
+                usando el experimento seleccionado: <strong>{{ modelo_nombre }}</strong>.
+            </p>
+            <p class="nota">
+                Ingresa valores originales e interpretables. La aplicación aplica internamente
+                la imputación, codificación, escalado y el modelo entrenado.
+            </p>
+        </section>
+
+        {% if errores %}
+            <section class="alerta">
+                <strong>Revisa los siguientes campos:</strong>
+                <ul>
+                    {% for error in errores %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <form method="POST" class="formulario">
+            {% for columna in columnas_entrada %}
+                <div class="campo">
+                    <label for="{{ columna }}">{{ campos[columna]["label"] }}</label>
+                    <small>{{ campos[columna]["ayuda"] }}</small>
+
+                    {% if columna in columnas_categoricas %}
+                        <select id="{{ columna }}" name="{{ columna }}" required>
+                            <option value="">Selecciona una opción</option>
+                            {% for opcion in opciones_categoricas[columna] %}
+                                <option value="{{ opcion }}"
+                                    {% if datos_formulario.get(columna) == opcion %}selected{% endif %}>
+                                    {{ opcion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <input
+                            type="number"
+                            id="{{ columna }}"
+                            name="{{ columna }}"
+                            min="{{ campos[columna]["min"] }}"
+                            max="{{ campos[columna]["max"] }}"
+                            step="{{ campos[columna]["step"] }}"
+                            value="{{ datos_formulario.get(columna, '') }}"
+                            required
+                        >
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit">Generar predicción</button>
+        </form>
+
+        {% if prediccion is not none %}
+            <section class="resultado">
+                <p>Ingreso mensual estimado</p>
+                <h2>${{ "{:,.2f}".format(prediccion) }}</h2>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
